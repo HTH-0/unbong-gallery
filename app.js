@@ -30,8 +30,26 @@
     el.set.textContent=w.setnote||'';
     document.getElementById('vcount').textContent=(idx+1)+' / '+W.length;
   }
-  function open(i,from){opener=from;view.hidden=false;document.body.style.overflow='hidden';show(i);document.getElementById('vx').focus();}
-  function close(){view.hidden=true;vpic.innerHTML='';document.body.style.overflow='';if(opener)opener.focus();}
+  /* 휴대폰 '뒤로 가기'를 누르면 페이지를 떠나지 않고 열린 창만 닫히게 한다 */
+  function pushLayer(name){try{history.pushState({gallery:name},'');}catch(e){}}
+  function onLayer(name){return !!(history.state&&history.state.gallery===name);}
+  if(history.state&&history.state.gallery){try{history.replaceState(null,'');}catch(e){}}
+
+  function open(i,from){opener=from;view.hidden=false;document.body.style.overflow='hidden';show(i);pushLayer('view');document.getElementById('vx').focus();}
+  function hideView(){if(view.hidden)return;view.hidden=true;vpic.innerHTML='';document.body.style.overflow='';if(opener)opener.focus();}
+  function close(){if(onLayer('view'))history.back();else hideView();}
+
+  /* 자세히 보기에서 손가락으로 옆으로 밀어 넘기기 */
+  var tx=0,ty=0,tOn=false;
+  view.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1){tOn=false;return;}
+    tOn=true;tx=e.touches[0].clientX;ty=e.touches[0].clientY;
+  },{passive:true});
+  view.addEventListener('touchend',function(e){
+    if(!tOn)return; tOn=false;
+    var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)show(idx+(dx<0?1:-1));
+  },{passive:true});
   items.forEach(function(b,i){b.onclick=function(){open(i,b);};});
 
   /* 넘겨 보기 */
@@ -117,7 +135,7 @@
 
   /* 자동으로 넘겨 보기 */
   var ss=document.getElementById('ss'),slide=document.getElementById('slide'),prog=document.getElementById('prog'),
-      spp=document.getElementById('spp'),si=0,total=W.length+1,paused=false,t1=0,t3=0;
+      spp=document.getElementById('spp'),si=0,total=W.length+2,paused=false,t1=0,t3=0,remain=0,tStart=0;
   function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;}
   function render(){
     clearTimeout(t1); slide.innerHTML='';
@@ -126,6 +144,12 @@
       s.classList.add('cover');
       s.appendChild(mk('h2','','구순 기념 작품전'));
       s.appendChild(mk('p','','운봉 이상연'));
+    }else if(si===total-1){
+      var E=window.ENDING||{};
+      s.classList.add('cover','ending');
+      s.appendChild(mk('h2','',E.title||'구순을 진심으로 축하드립니다'));
+      (E.msg||[]).forEach(function(line){s.appendChild(mk('p','msg',line));});
+      if(E.from)s.appendChild(mk('p','from',E.from));
     }else{
       var w=W[si-1],p=mk('div','pic2');
       var a=mk('img'); a.src=w.src; a.alt=w.name; p.appendChild(a);
@@ -133,37 +157,46 @@
       t.appendChild(mk('p','no',w.no));
       t.appendChild(mk('h2','',w.name));
       t.appendChild(mk('p','hanja',w.hanja));
+      t.appendChild(mk('p','eum',w.eum));
       t.appendChild(mk('p','mean',w.mean));
       t.appendChild(mk('p','sym',w.sym));
       if(w.setnote)t.appendChild(mk('p','sym',w.setnote));
       s.appendChild(p); s.appendChild(t);
     }
     slide.appendChild(s);
-    var dur=si===0?5600:12000;
+    var dur=si===0?5600:si===total-1?10000:12000;
+    remain=dur;
     prog.classList.remove('run');void prog.offsetWidth;prog.style.setProperty('--d',dur+'ms');
-    if(!paused){prog.classList.add('run');t1=setTimeout(function(){step(1);},dur);}
+    prog.classList.add('run');prog.style.animationPlayState=paused?'paused':'running';
+    if(!paused)arm();
   }
+  /* 남은 시간만큼 기다렸다가 다음 장으로. 멈췄다 다시 누르면 보던 장면을 마저 보여 준다 */
+  function arm(){clearTimeout(t1);tStart=Date.now();t1=setTimeout(function(){step(1);},Math.max(0,remain));}
   function step(n){si=(si+n+total)%total;render();}
   function act(){ss.classList.add('active');ss.classList.remove('idle');clearTimeout(t3);
     t3=setTimeout(function(){ss.classList.remove('active');ss.classList.add('idle');},3200);}
   function start(){
+    pushLayer('ss');
     ss.hidden=false;document.body.style.overflow='hidden';si=0;paused=false;spp.innerHTML='&#10074;&#10074;';
     try{if(ss.requestFullscreen){var p=ss.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}
     render();act();document.getElementById('sx').focus();
   }
-  function end(){
+  function hideSS(){
+    if(ss.hidden)return;
     clearTimeout(t1);clearTimeout(t3);ss.hidden=true;slide.innerHTML='';document.body.style.overflow='';
     try{if(document.fullscreenElement&&document.exitFullscreen){var p=document.exitFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}
     document.getElementById('play').focus();
   }
+  function end(){if(onLayer('ss'))history.back();else hideSS();}
+  window.addEventListener('popstate',function(){hideView();hideSS();});
   document.getElementById('play').onclick=start;
   document.getElementById('sx').onclick=end;
   document.getElementById('sp').onclick=function(){step(-1);};
   document.getElementById('sn').onclick=function(){step(1);};
   spp.onclick=function(){
     paused=!paused;
-    if(paused){clearTimeout(t1);prog.classList.remove('run');spp.innerHTML='&#9654;';}
-    else{spp.innerHTML='&#10074;&#10074;';step(1);}
+    if(paused){clearTimeout(t1);remain-=Date.now()-tStart;prog.style.animationPlayState='paused';spp.innerHTML='&#9654;';spp.setAttribute('aria-label','다시 재생');}
+    else{prog.style.animationPlayState='running';spp.innerHTML='&#10074;&#10074;';spp.setAttribute('aria-label','잠시 멈춤');arm();}
   };
   ss.addEventListener('mousemove',act);
   ss.addEventListener('touchstart',act,{passive:true});

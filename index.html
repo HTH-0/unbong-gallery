@@ -23,7 +23,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:#e4e0d6;color:var(--fg);font-family:var(--serif);font-weight:400;overflow:hidden;
-  font-size:clamp(17px,1.25vw,21px);line-height:1.8}
+  font-size:clamp(17px,1.25vw,21px);line-height:1.8;word-break:keep-all;overflow-wrap:break-word}
+p,h1,h2{text-wrap:pretty}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 :focus-visible{outline:3px solid var(--seal);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -84,26 +85,25 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .play{position:absolute;right:clamp(14px,2.2vw,34px);top:clamp(16px,2.6vh,34px);z-index:4;
   border:2px solid rgba(40,38,34,.3);background:rgba(255,254,251,.9);border-radius:999px;
-  padding:13px 26px;min-height:52px;font-size:1rem;font-weight:500;letter-spacing:.06em;color:#2e2c28;
+  padding:13px 26px;min-height:52px;font-size:1rem;font-weight:500;letter-spacing:.06em;color:#2e2c28;white-space:nowrap;
   box-shadow:0 4px 14px rgba(40,38,34,.14);transition:background .2s,border-color .2s}
 .play:hover{background:#fff;border-color:rgba(40,38,34,.55)}
 @media (max-width:900px){
-  :root{--sh:clamp(250px,42vh,400px)}
-  .row{top:clamp(126px,17vh,170px);bottom:clamp(74px,11vh,96px);gap:clamp(26px,9vw,60px)}
+  :root{--sh:clamp(220px,calc(100vh - 400px),400px);--sh:clamp(220px,calc(100svh - 400px),400px)}
+  .row{top:clamp(158px,21vh,190px);bottom:clamp(96px,13vh,116px);gap:clamp(26px,9vw,60px)}
   .arrow{display:none}
   .head h1{font-size:clamp(1.35rem,6.4vw,1.8rem)}
   .head p{font-size:clamp(.95rem,4vw,1.1rem);margin-top:10px}
+  .head .mark{margin-top:10px}
   .play{top:auto;bottom:clamp(14px,2.4vh,24px);right:50%;transform:translateX(50%);
     padding:12px 24px;font-size:.98rem;min-height:50px}
   .count{bottom:clamp(14px,2.4vh,24px);left:clamp(14px,4vw,22px);font-size:.95rem}
-  .hall .swipe{display:block}
-  .hall .aibg{max-width:7.5em;bottom:clamp(14px,2.4vh,24px);right:clamp(12px,3.5vw,20px);font-size:.72rem;line-height:1.45}
+  .hall .head .swipe{display:block}
+  .hall .aibg{left:0;right:0;bottom:calc(clamp(14px,2.4vh,24px) + 58px);text-align:center;font-size:.76rem}
 }
 .aibg{position:absolute;right:clamp(16px,2.4vw,34px);bottom:clamp(14px,2.2vh,26px);z-index:5;margin:0;
   color:var(--soft);font-size:.82rem;letter-spacing:.04em;text-align:right;text-shadow:0 0 12px #fbfaf7}
-.swipe{display:none;position:absolute;left:50%;transform:translateX(-50%);
-  top:clamp(96px,13.5vh,134px);z-index:4;color:var(--soft);font-size:.9rem;letter-spacing:.14em;
-  text-shadow:0 0 12px #fbfaf7}
+.head .swipe{display:none;margin:6px 0 0;color:var(--soft);font-size:.88rem;letter-spacing:.1em;white-space:nowrap}
 </style>
 
 <div class="bg"></div>
@@ -111,12 +111,12 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   <h1>구순 기념 작품전</h1>
   <span class="mark"></span>
   <p><b>운봉 이상연</b> <span>雲峯</span></p>
+  <p class="swipe">손가락으로 옆으로 밀어 보세요</p>
 </div>
 <div class="row" id="row"></div>
 <button type="button" class="arrow aprev" id="aprev" aria-label="이전 작품">&#8592;</button>
 <button type="button" class="arrow anext" id="anext" aria-label="다음 작품">&#8594;</button>
 <p class="count" id="count"></p>
-<p class="swipe">손가락으로 옆으로 밀어 보세요</p>
 <p class="aibg">배경 산수는 AI로 만든 그림입니다</p>
 <button type="button" class="play" id="play">자동으로 넘겨 보기</button>
 </div>
@@ -147,16 +147,16 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .vtext .setnote:empty{display:none}
 .vtext .sym{margin:clamp(22px,3vh,34px) 0 0;padding-top:clamp(20px,2.6vh,28px);border-top:1px solid #ddd7c8;
   font-size:clamp(1.05rem,1.45vw,1.22rem);line-height:1.9;color:var(--fg2)}
-.vnav{position:absolute;top:50%;transform:translateY(-50%);width:64px;height:64px;border-radius:50%;
+.vnav{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:64px;height:64px;border-radius:50%;
   border:1px solid #cdc6b5;background:#fdfcf8;font-size:1.6rem;color:#33312c;
   display:grid;place-items:center;transition:background .2s,border-color .2s}
 .vnav:hover{background:#fff;border-color:#8d8878}
 .vprev{left:clamp(12px,1.8vw,26px)} .vnext{right:clamp(12px,1.8vw,26px)}
-.vclose{position:absolute;top:clamp(16px,2.2vw,30px);right:clamp(16px,2.2vw,30px);
+.vclose{position:absolute;z-index:2;top:clamp(16px,2.2vw,30px);right:clamp(16px,2.2vw,30px);
   border:1px solid #cdc6b5;background:#fdfcf8;border-radius:999px;
   padding:13px 28px;min-height:54px;font-size:1.02rem;font-weight:500;color:#33312c;letter-spacing:.04em}
 .vclose:hover{background:#fff;border-color:#8d8878}
-.vcount{position:absolute;left:50%;bottom:clamp(14px,2.2vh,26px);transform:translateX(-50%);
+.vcount{position:absolute;z-index:2;margin:0;left:50%;bottom:clamp(14px,2.2vh,26px);transform:translateX(-50%);
   color:var(--soft);font-size:1.02rem;letter-spacing:.2em}
 @media (max-width:900px){
   .vmain{flex-direction:column;gap:20px;padding:80px 22px 76px;overflow-y:auto;align-items:center;justify-content:flex-start}
@@ -165,6 +165,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   .vhanja{writing-mode:horizontal-tb;text-orientation:mixed;max-height:none;letter-spacing:.22em;font-size:1.6rem}
   .vtext{max-width:none;width:100%}
   .vnav{top:auto;bottom:12px;transform:none;width:56px;height:56px}
+  .vcount{bottom:26px}
+  .vmain{padding-bottom:96px}
+  .view::after{content:"";position:absolute;left:0;right:0;bottom:0;height:86px;z-index:1;pointer-events:none;
+    background:linear-gradient(rgba(250,248,242,0),#faf8f2 42%)}
+  .vclose{background:rgba(253,252,248,.96)}
 }
 </style>
 <button class="vclose" type="button" id="vx">닫기 ✕</button>
@@ -195,16 +200,20 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .ss .slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   gap:clamp(30px,6vw,96px);padding:5vh 6vw;animation:fade 1.3s both;color:#f0eee8}
 .ss .pic2{position:relative;line-height:0;animation:kb 13s linear both;box-shadow:0 34px 80px -30px #000}
-.ss .pic2 img{height:80vh;max-width:50vw;width:auto;object-fit:contain;display:block;background:#f8f6f0}
-.ss .txt2{max-width:26rem}
-.ss .txt2 .no{color:#d2574a;font-size:1.4rem;font-weight:700;letter-spacing:.2em}
-.ss .txt2 h2{margin:6px 0 0;font-size:clamp(2.2rem,4vw,3.4rem);font-weight:700;letter-spacing:.05em}
-.ss .txt2 .hanja{margin:26px 0 0;font-size:clamp(1.6rem,2.6vw,2.2rem);font-weight:500;letter-spacing:.12em}
-.ss .txt2 .mean{margin:12px 0 0;font-size:clamp(1.15rem,1.7vw,1.45rem);line-height:1.85;color:#d8d5cd}
-.ss .txt2 .sym{margin:20px 0 0;padding-top:18px;border-top:1px solid #3a3a42;font-size:1.08rem;line-height:1.85;color:#aeaba3}
+.ss .pic2 img{height:80vh;max-width:46vw;width:auto;object-fit:contain;display:block;background:#f8f6f0}
+.ss .txt2{max-width:clamp(26rem,36vw,46rem)}
+.ss .txt2 .no{margin:0;color:#d2574a;font-size:clamp(1.4rem,1.9vw,2.3rem);font-weight:700;letter-spacing:.2em}
+.ss .txt2 h2{margin:6px 0 0;font-size:clamp(2.2rem,4.6vw,5.2rem);font-weight:700;letter-spacing:.05em}
+.ss .txt2 .hanja{margin:26px 0 0;font-size:clamp(1.6rem,3vw,3.4rem);font-weight:500;letter-spacing:.12em}
+.ss .txt2 .eum{margin:6px 0 0;font-size:clamp(1rem,1.5vw,1.8rem);color:#aeaba3;letter-spacing:.16em}
+.ss .txt2 .mean{margin:16px 0 0;font-size:clamp(1.15rem,2.1vw,2.5rem);line-height:1.85;color:#d8d5cd}
+.ss .txt2 .sym{margin:20px 0 0;padding-top:18px;border-top:1px solid #3a3a42;font-size:clamp(1.08rem,1.6vw,1.9rem);line-height:1.85;color:#aeaba3}
 .ss .cover{flex-direction:column;text-align:center;gap:16px}
 .ss .cover h2{font-size:clamp(2.2rem,6.5vw,4.6rem);font-weight:700;letter-spacing:.07em}
-.ss .cover p{font-size:clamp(1.15rem,2.6vw,1.7rem);color:#b4b1a9;letter-spacing:.18em}
+.ss .cover p{margin:0;font-size:clamp(1.15rem,2.6vw,2.2rem);color:#b4b1a9;letter-spacing:.18em}
+.ss .ending h2{font-size:clamp(2rem,5.4vw,4.4rem)}
+.ss .ending .msg{color:#d8d5cd;letter-spacing:.06em;line-height:1.9}
+.ss .ending .from{margin-top:14px;color:#d2574a;letter-spacing:.14em}
 .ss .prog{position:absolute;left:0;bottom:0;height:3px;background:#d2574a;width:100%;transform-origin:left;transform:scaleX(0)}
 .ss .prog.run{animation:prog var(--d,12s) linear forwards}
 .ss .ctl{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px;
