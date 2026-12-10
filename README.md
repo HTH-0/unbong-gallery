@@ -140,7 +140,9 @@ VS Code에서 작업하실 때는 Live Server 확장을 쓰면 고칠 때마다 
 
 ### Vercel
 
-폴더를 통째로 올리면 됩니다. vercel.com에서 새 프로젝트를 만들 때 폴더를
+GitHub 저장소(HTH-0/unbong-gallery)와 연결되어 있어, `main`에 올리면 자동으로 다시 배포됩니다.
+
+처음 만들 때는 폴더를 통째로 올리면 됩니다. vercel.com에서 새 프로젝트를 만들 때 폴더를
 끌어다 놓는 방식이 가장 간단합니다. 빌드 설정은 건드릴 것이 없습니다.
 
 `index.html`, `data.js`, `app.js`, `images/`, `fonts/`가 같은 폴더에 있어야 합니다.
@@ -155,13 +157,10 @@ VS Code에서 작업하실 때는 Live Server 확장을 쓰면 고칠 때마다 
 
 `index.html` 위쪽에 og 태그가 들어 있어 제목·설명·이미지가 뜹니다.
 
-**배포 주소가 정해지면 꼭 고칠 것:** 카카오는 `og:image`에 `https://`로 시작하는 전체 주소를 요구합니다.
-지금은 `images/og.jpg`로만 적혀 있으니, 배포 후 아래처럼 바꿔 주세요.
+배포 주소: **https://unbong-gallery.vercel.app**
 
-```html
-<meta property="og:image" content="https://배포주소/images/og.jpg">
-<meta property="og:url" content="https://배포주소/">
-```
+카카오는 `og:image`에 전체 주소를 요구해서, `index.html`의 og 태그에 위 주소를 넣어 두었습니다.
+나중에 주소(도메인)를 바꾸면 `og:url`, `og:image`, `canonical` 세 곳을 함께 고쳐 주세요.
 
 고친 뒤에도 옛 미리보기가 나오면 카카오가 저장해 둔 정보 때문입니다.
 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 주소를 넣고 캐시를 지우면 바로 갱신됩니다.
@@ -178,7 +177,6 @@ Vercel 같은 일반 호스팅에서는 **방명록 같은 저장 기능을 쓸 
 - [ ] 화제 두 글자 확인 (松壽`千`年, 穿`之`雲山中)
 - [ ] 낙관 근접 사진 찍어서 해독
 - [ ] 할아버지 성함 한자 넣기
-- [ ] 배포 후 og 태그를 전체 주소로 바꾸기 (6장 참고)
 - [ ] 마지막 축하 장면 문구를 가족 말로 고치기 (`data.js`의 `ENDING`)
 - [ ] 배포 후 QR 코드 만들기 (잔치 테이블용)
 - [ ] 할아버지께 작품마다 한마디 여쭤서 넣기
