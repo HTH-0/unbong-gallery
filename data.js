@@ -194,7 +194,7 @@ var WORKS = [
     wide:    true
   },
   {
-    src:     "images/hangul-spring.jpg",
+    src:     "images/hangul-spring2.jpg",
     no:      "十四",
     name:    "봄이 그리워",
     hanja:   "",

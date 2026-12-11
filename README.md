@@ -27,7 +27,7 @@ VS Code에서 작업하실 때는 Live Server 확장을 쓰면 고칠 때마다 
 │   ├─ plum.jpg peony.jpg lotus.jpg grape.jpg pine.jpg bamboo1.jpg bamboo2.jpg   수묵
 │   ├─ color-plum.jpg color-orchid.jpg color-chrysanthemum.jpg color-bamboo.jpg  채색 사군자
 │   ├─ color-peony-frame.jpg color-rose.jpg                                      꽃
-│   ├─ hangul-spring.jpg hangul-nageune.jpg                                      글씨
+│   ├─ hangul-spring2.jpg hangul-nageune.jpg                                     글씨
 │   ├─ ui/        버튼 바탕 붓 그림 (btn-main: 천천히 감상하기, btn-sub: 방명록·닫기, btn-circle: 넘기기 화살표, btn-seal: 남기기)
 │   ├─ bg.jpg     배경 산수화 (AI로 만든 것. 할아버지 작품이 아닙니다)
 │   └─ og.jpg     카톡 링크 미리보기 이미지
