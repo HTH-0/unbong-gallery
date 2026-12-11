@@ -313,6 +313,34 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 </div>
 </div>
 
+<style>
+/* 붓 단추: images/ui/ 의 붓 그림을 버튼 뒤판으로. 글자는 사이트 글자 그대로 */
+/* 주 단추(천천히 감상하기): 먹 한 획 */
+#play{position:relative;isolation:isolate;background:none;border:0;box-shadow:none;border-radius:0;
+  color:#f7f3ea;padding-left:34px;padding-right:40px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#play::before{content:"";position:absolute;z-index:-1;inset:-2px -8px -2px -6px;
+  background:url(images/ui/btn-main.png) center/100% 100% no-repeat;transition:transform .25s ease,filter .25s ease}
+#play:hover{background:none}
+#play:hover::before{transform:scale(1.04);filter:brightness(.6)}
+/* 보조 단추(방명록, 닫기): 마른 붓 테두리 + 한지 바탕 */
+.play.gbbtn,.vclose{position:relative;isolation:isolate;background:none;border:0;box-shadow:none;border-radius:0}
+.play.gbbtn{padding-left:30px;padding-right:30px}
+.vclose{position:absolute}
+.gb .vclose{position:fixed;background:none}
+.play.gbbtn::before,.vclose::before{content:"";position:absolute;z-index:-2;inset:5px 7px;border-radius:12px;
+  background:rgba(251,249,243,.93);transition:background .25s ease}
+.play.gbbtn::after,.vclose::after{content:"";position:absolute;z-index:-1;inset:0;
+  border:15px solid transparent;border-image:url(images/ui/btn-sub.png) 46 64 stretch;transition:transform .25s ease}
+.play.gbbtn:hover,.vclose:hover{background:none}
+.play.gbbtn:hover::before,.vclose:hover::before{background:#fff}
+.play.gbbtn:hover::after,.vclose:hover::after{transform:scale(1.04)}
+@media (max-width:900px){
+  #play{padding-left:26px;padding-right:32px}
+  .play.gbbtn{padding-left:24px;padding-right:24px}
+  .vclose{background:none}
+}
+</style>
+
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
