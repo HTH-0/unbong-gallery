@@ -1,7 +1,7 @@
 /* 인터넷이 끊겨도 열리게 하는 서비스 워커.
    처음 방문 때 페이지와 작품 사진을 기기에 저장해 두고, 연결이 안 되면 저장본으로 보여 줍니다.
    사진을 여러 장 바꿨는데 옛 사진이 계속 보이면 아래 VERSION 숫자를 올려 주세요. */
-var VERSION = 'unbong-v1';
+var VERSION = 'unbong-v2';
 
 importScripts('/data.js');   // WORKS 목록을 읽어 작품 사진 주소를 모은다
 

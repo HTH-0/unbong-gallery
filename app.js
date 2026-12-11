@@ -40,6 +40,7 @@
     if(!el.yr.textContent&&SEC[w.sec])el.yr.textContent=SEC[w.sec].no+'  '+SEC[w.sec].title;
     el.hanja.textContent=w.hanja||'';
     view.classList.toggle('wide',!!w.wide);
+    document.querySelector('.vtext .rule').hidden=!(w.eum||w.mean);
     el.eum.textContent=w.eum||''; el.mean.textContent=w.mean||''; el.sym.textContent=w.sym||'';
     el.set.textContent=w.setnote||'';
     document.getElementById('vcount').textContent=(idx+1)+' / '+W.length;
