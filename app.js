@@ -1,4 +1,4 @@
-/* 화면 동작: 넘기기, 끌기, 자세히 보기, 자동 넘겨 보기 */
+/* 화면 동작: 넘기기, 끌기, 자세히 보기, 천천히 감상하기(자동 넘김) */
 (function(){
   var W=WORKS;   // data.js 에서 가져온다
   var row=document.getElementById('row');
@@ -147,7 +147,7 @@
   document.getElementById('vp').onclick=function(){show(idx-1);};
   document.getElementById('vn').onclick=function(){show(idx+1);};
 
-  /* 자동으로 넘겨 보기 */
+  /* 천천히 감상하기 (자동으로 넘겨 보기) */
   var ss=document.getElementById('ss'),slide=document.getElementById('slide'),prog=document.getElementById('prog'),
       spp=document.getElementById('spp'),si=0,paused=false,t1=0,t3=0,remain=0,tStart=0;
   /* 상영 순서: 표지 → (구역 이름 → 작품들) … → 마지막 인사 */
@@ -234,13 +234,15 @@
   }
   function load(){
     gbempty.hidden=false;gbempty.textContent='불러오는 중…';
-    fetch(API,{cache:'no-store'}).then(function(r){
+    var offline=false;
+    fetch(API,{cache:'no-store'}).catch(function(e){offline=true;throw e;}).then(function(r){
       if(r.status===503){gbReady=false;throw 0;}
       if(!r.ok)throw 0; return r.json();
     }).then(function(d){gbReady=true;draw(d.items||[]);})
     .catch(function(){gblist.innerHTML='';gbempty.hidden=false;
-      gbempty.textContent=gbReady?'방명록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.':'방명록을 준비하고 있습니다.';
-      gbsend.disabled=!gbReady;});
+      gbempty.textContent=offline?'인터넷에 연결되면 방명록을 보고 남길 수 있습니다.':
+        gbReady?'방명록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.':'방명록을 준비하고 있습니다.';
+      gbsend.disabled=!gbReady||offline;});
   }
   function openGB(){gb.hidden=false;document.body.style.overflow='hidden';gb.scrollTop=0;note('');gbsend.disabled=false;pushLayer('gb');load();
     document.getElementById('gbx').focus();}
@@ -298,4 +300,11 @@
     if(e.key==='ArrowLeft'){e.preventDefault();goTo(cur()-1);}
     if(e.key==='ArrowRight'){e.preventDefault();goTo(cur()+1);}
   });
+
+  /* 인터넷이 끊겨도 열리게: 페이지가 다 뜬 뒤 서비스 워커를 등록한다 (https 와 내 컴퓨터에서만) */
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+    window.addEventListener('load',function(){
+      setTimeout(function(){navigator.serviceWorker.register('/sw.js').catch(function(){});},1500);
+    });
+  }
 })();
