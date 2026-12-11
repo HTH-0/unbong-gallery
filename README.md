@@ -19,7 +19,8 @@ VS Code에서 작업하실 때는 Live Server 확장을 쓰면 고칠 때마다 
 구순작품전/
 ├─ index.html      화면 구조와 디자인 (CSS가 안에 들어 있습니다)
 ├─ data.js         구역(SECTIONS)과 작품(WORKS)의 글. 글을 고칠 때는 여기만 보면 됩니다
-├─ app.js          동작 (넘기기, 끌기, 자세히 보기, 자동 넘겨 보기)
+├─ app.js          동작 (넘기기, 끌기, 자세히 보기, 자동 넘겨 보기, 방명록)
+├─ api/guestbook.js  방명록 글을 저장하고 불러오는 서버 함수 (Vercel에서 실행)
 ├─ fonts/          글꼴 (Noto Serif KR). 인터넷 없이도 같은 글꼴로 나오게 함께 넣어 둠
 ├─ images/         작품 사진과 배경
 │   ├─ plum.jpg peony.jpg lotus.jpg grape.jpg pine.jpg bamboo1.jpg bamboo2.jpg   수묵
@@ -219,10 +220,23 @@ GitHub 저장소(HTH-0/unbong-gallery)와 연결되어 있어, `main`에 올리�
 고친 뒤에도 옛 미리보기가 나오면 카카오가 저장해 둔 정보 때문입니다.
 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 주소를 넣고 캐시를 지우면 바로 갱신됩니다.
 
-### 주의
+### 방명록
 
-Vercel 같은 일반 호스팅에서는 **방명록 같은 저장 기능을 쓸 수 없습니다.**
-방명록이 필요하면 claude.ai 쪽 링크를 써야 합니다.
+첫 화면의 **방명록** 버튼을 누르면 이름과 한마디(200자까지)를 남길 수 있습니다. 로그인은 필요 없습니다.
+글은 `api/guestbook.js`가 **Upstash Redis**(무료)에 저장합니다.
+
+처음 한 번만 Vercel에서 저장소를 연결해야 합니다.
+
+1. vercel.com → 이 프로젝트 → **Storage** 탭 → **Create Database**
+2. **Upstash for Redis** 선택 → 무료(Free) 요금제 → 만들기
+3. 이 프로젝트에 연결(Connect)하면 `KV_REST_API_URL`, `KV_REST_API_TOKEN`이 자동으로 들어갑니다
+4. **Deployments**에서 최신 배포를 **Redeploy** (환경 변수는 다시 배포해야 적용됩니다)
+
+연결 전에는 방명록 화면에 "방명록을 준비하고 있습니다"라고만 나옵니다.
+
+- 같은 곳에서 15초 안에 다시 남기면 막습니다(실수로 두 번 누르는 것 방지).
+- 최근 500개까지 보관하고, 화면에는 최근 200개를 보여 줍니다.
+- 글 지우기: Upstash 콘솔 → 해당 데이터베이스 → **Data Browser** → `guestbook` 목록에서 지울 글을 삭제합니다.
 
 ---
 
@@ -235,7 +249,7 @@ Vercel 같은 일반 호스팅에서는 **방명록 같은 저장 기능을 쓸 
 - [ ] 마지막 축하 장면 문구를 가족 말로 고치기 (`data.js`의 `ENDING`)
 - [ ] 배포 후 QR 코드 만들기 (잔치 테이블용)
 - [ ] 할아버지께 작품마다 한마디 여쭤서 넣기
-- [ ] 방명록 (claude.ai 링크를 쓸 경우에만 가능)
+- [x] 방명록 (Vercel에 Upstash 연결 필요)
 - [ ] 인쇄용 파일 (일곱 점을 한 장에 담아 액자로)
 
 ---

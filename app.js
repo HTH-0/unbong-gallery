@@ -213,7 +213,64 @@
     document.getElementById('play').focus();
   }
   function end(){if(onLayer('ss'))history.back();else hideSS();}
-  window.addEventListener('popstate',function(){hideView();hideSS();});
+  /* 방명록 */
+  var gb=document.getElementById('gb'),gbform=document.getElementById('gbform'),gbname=document.getElementById('gbname'),
+      gbmsg=document.getElementById('gbmsg'),gbsend=document.getElementById('gbsend'),gbnote=document.getElementById('gbnote'),
+      gblist=document.getElementById('gblist'),gbempty=document.getElementById('gbempty'),gbcnt=document.getElementById('gbcnt');
+  var API='/api/guestbook',gbReady=true;
+  try{gbname.value=localStorage.getItem('gbname')||'';}catch(e){}
+  function when(t){var d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2);}
+  function note(t,ok){gbnote.textContent=t||'';gbnote.classList.toggle('ok',!!ok);}
+  function draw(items){
+    gblist.innerHTML='';
+    items.forEach(function(it){
+      var li=document.createElement('li');
+      li.appendChild(mk('p','m',it.msg));
+      var by=mk('p','by'); by.appendChild(mk('b','',it.name)); by.appendChild(document.createTextNode(when(it.t)));
+      li.appendChild(by); gblist.appendChild(li);
+    });
+    gbempty.hidden=items.length>0;
+    if(!items.length)gbempty.textContent='첫 번째로 축하의 말을 남겨 주세요.';
+  }
+  function load(){
+    gbempty.hidden=false;gbempty.textContent='불러오는 중…';
+    fetch(API,{cache:'no-store'}).then(function(r){
+      if(r.status===503){gbReady=false;throw 0;}
+      if(!r.ok)throw 0; return r.json();
+    }).then(function(d){gbReady=true;draw(d.items||[]);})
+    .catch(function(){gblist.innerHTML='';gbempty.hidden=false;
+      gbempty.textContent=gbReady?'방명록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.':'방명록을 준비하고 있습니다.';
+      gbsend.disabled=!gbReady;});
+  }
+  function openGB(){gb.hidden=false;document.body.style.overflow='hidden';gb.scrollTop=0;note('');gbsend.disabled=false;pushLayer('gb');load();
+    document.getElementById('gbx').focus();}
+  function hideGB(){if(gb.hidden)return;gb.hidden=true;document.body.style.overflow='';document.getElementById('gbopen').focus();}
+  function closeGB(){if(onLayer('gb'))history.back();else hideGB();}
+  document.getElementById('gbopen').onclick=openGB;
+  document.getElementById('gbx').onclick=closeGB;
+  gbmsg.addEventListener('input',function(){gbcnt.textContent=gbmsg.value.length+' / 200';});
+  gbform.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=gbname.value.trim(),msg=gbmsg.value.trim();
+    if(!name){note('이름을 적어 주세요.');gbname.focus();return;}
+    if(!msg){note('한마디를 적어 주세요.');gbmsg.focus();return;}
+    gbsend.disabled=true;note('남기는 중…');
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:name,msg:msg,website:gbform.website.value})})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {s:r.status,d:d};});})
+    .then(function(x){
+      if(x.s===201||x.s===200){
+        try{localStorage.setItem('gbname',name);}catch(e){}
+        gbmsg.value='';gbcnt.textContent='0 / 200';note('남겨 주셔서 감사합니다.',true);load();
+      }else if(x.s===429)note('조금 전에 남기셨어요. 잠시 뒤 다시 눌러 주세요.');
+      else if(x.s===503)note('방명록을 준비하고 있습니다.');
+      else note('남기지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    })
+    .catch(function(){note('인터넷 연결을 확인하고 다시 눌러 주세요.');})
+    .then(function(){gbsend.disabled=false;});
+  });
+
+  window.addEventListener('popstate',function(){hideView();hideSS();hideGB();});
   document.getElementById('play').onclick=start;
   document.getElementById('sx').onclick=end;
   document.getElementById('sp').onclick=function(){step(-1);};
@@ -233,6 +290,7 @@
       else if(e.key==='ArrowLeft')step(-1); else if(e.key===' '){e.preventDefault();spp.click();}
       act();return;
     }
+    if(!gb.hidden){if(e.key==='Escape')closeGB();return;}
     if(!view.hidden){
       if(e.key==='Escape')close(); if(e.key==='ArrowLeft')show(idx-1); if(e.key==='ArrowRight')show(idx+1);
       return;

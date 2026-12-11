@@ -96,11 +96,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   color:var(--soft);font-size:1.02rem;letter-spacing:.2em;text-shadow:0 0 12px #fbfaf7}
 @keyframes hang{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.play{position:absolute;right:clamp(14px,2.2vw,34px);top:clamp(16px,2.6vh,34px);z-index:4;
+.acts{position:absolute;right:clamp(14px,2.2vw,34px);top:clamp(16px,2.6vh,34px);z-index:4;display:flex;gap:10px}
+.play{
   border:2px solid rgba(40,38,34,.3);background:rgba(255,254,251,.9);border-radius:999px;
   padding:13px 26px;min-height:52px;font-size:1rem;font-weight:500;letter-spacing:.06em;color:#2e2c28;white-space:nowrap;
   box-shadow:0 4px 14px rgba(40,38,34,.14);transition:background .2s,border-color .2s}
 .play:hover{background:#fff;border-color:rgba(40,38,34,.55)}
+.play.gbbtn{padding:13px 22px}
 @media (max-width:900px){
   :root{--sh:clamp(220px,calc(100vh - 400px),400px);--sh:clamp(220px,calc(100svh - 400px),400px)}
   .row{top:clamp(158px,21vh,190px);bottom:clamp(96px,13vh,116px);gap:clamp(26px,9vw,60px)}
@@ -108,9 +110,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   .head h1{font-size:clamp(1.35rem,6.4vw,1.8rem)}
   .head p{font-size:clamp(.95rem,4vw,1.1rem);margin-top:10px}
   .head .mark{margin-top:10px}
-  .play{top:auto;bottom:clamp(14px,2.4vh,24px);right:50%;transform:translateX(50%);
-    padding:12px 24px;font-size:.98rem;min-height:50px}
-  .count{bottom:clamp(14px,2.4vh,24px);left:clamp(14px,4vw,22px);font-size:.95rem}
+  .acts{top:auto;bottom:clamp(14px,2.4vh,24px);right:50%;transform:translateX(50%);gap:8px}
+  .play{padding:12px 20px;font-size:.98rem;min-height:50px}
+  .play.gbbtn{padding:12px 18px}
+  .hall .count{bottom:calc(clamp(14px,2.4vh,24px) + 60px);left:clamp(14px,4vw,22px);font-size:.85rem}
   .hall .head .swipe{display:block}
   .hall .aibg{left:0;right:0;bottom:calc(clamp(14px,2.4vh,24px) + 58px);text-align:center;font-size:.76rem}
 }
@@ -131,7 +134,59 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 <button type="button" class="arrow anext" id="anext" aria-label="다음 작품">&#8594;</button>
 <p class="count" id="count"></p>
 <p class="aibg">배경 산수는 AI로 만든 그림입니다</p>
-<button type="button" class="play" id="play">자동으로 넘겨 보기</button>
+<div class="acts">
+  <button type="button" class="play gbbtn" id="gbopen">방명록</button>
+  <button type="button" class="play" id="play">자동으로 넘겨 보기</button>
+</div>
+</div>
+
+<div class="gb" id="gb" hidden role="dialog" aria-modal="true" aria-labelledby="gbtitle">
+<style>
+.gb{position:fixed;inset:0;z-index:25;background:#faf8f2;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gb[hidden]{display:none}
+.gbin{max-width:40rem;margin:0 auto;padding:clamp(70px,10vh,96px) clamp(20px,4vw,32px) 60px}
+.gb h2{margin:0;font-size:clamp(1.8rem,3.2vw,2.4rem);font-weight:700;letter-spacing:.06em;text-align:center}
+.gb .gbsub{margin:8px 0 0;text-align:center;color:var(--fg2);font-size:1.05rem}
+.gbform{margin:28px 0 0;padding:22px;background:#fff;border:1px solid #ddd7c8;border-radius:6px}
+.gbform label{display:block;font-size:1rem;font-weight:500;color:var(--fg2);margin:0 0 6px}
+.gbform label+input,.gbform label+textarea{margin-bottom:16px}
+.gbform input,.gbform textarea{display:block;width:100%;font:inherit;font-size:1.1rem;color:var(--fg);
+  padding:12px 14px;border:1px solid #c9c3b5;border-radius:4px;background:#fdfcf9;line-height:1.6}
+.gbform textarea{resize:vertical;min-height:5.6em}
+.gbform input:focus,.gbform textarea:focus{outline:3px solid rgba(165,33,24,.35);outline-offset:1px;border-color:#a52118}
+.gbform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.gbrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gbcnt{color:var(--soft);font-size:.9rem}
+.gbsend{border:0;background:#a52118;color:#fff;border-radius:999px;padding:13px 30px;min-height:52px;
+  font-size:1.05rem;font-weight:700;letter-spacing:.08em}
+.gbsend[disabled]{opacity:.5;cursor:default}
+.gbnote{margin:12px 0 0;min-height:1.6em;font-size:.98rem;color:var(--seal)}
+.gbnote.ok{color:#2f6b3a}
+.gblist{list-style:none;margin:30px 0 0;padding:0}
+.gblist li{padding:18px 4px;border-top:1px solid #ddd7c8}
+.gblist li:last-child{border-bottom:1px solid #ddd7c8}
+.gblist .m{margin:0;font-size:1.12rem;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.gblist .by{margin:6px 0 0;color:var(--soft);font-size:.95rem;letter-spacing:.03em}
+.gblist .by b{color:var(--fg2);font-weight:700;margin-right:10px}
+.gbempty{margin:30px 0 0;text-align:center;color:var(--soft)}
+.gb .vclose{position:fixed;z-index:3;background:rgba(253,252,248,.96)}
+</style>
+<button class="vclose" type="button" id="gbx">닫기 ✕</button>
+<div class="gbin">
+  <h2 id="gbtitle">방명록</h2>
+  <p class="gbsub">축하의 한마디를 남겨 주세요</p>
+  <form class="gbform" id="gbform" autocomplete="off">
+    <label for="gbname">이름</label>
+    <input id="gbname" name="name" maxlength="20" placeholder="예: 손녀 지은" required>
+    <label for="gbmsg">한마디</label>
+    <textarea id="gbmsg" name="msg" maxlength="200" rows="3" placeholder="예: 할아버지, 구순 축하드려요" required></textarea>
+    <div class="hp" aria-hidden="true"><input name="website" tabindex="-1"></div>
+    <div class="gbrow"><span class="gbcnt" id="gbcnt">0 / 200</span><button class="gbsend" type="submit" id="gbsend">남기기</button></div>
+    <p class="gbnote" id="gbnote" role="status"></p>
+  </form>
+  <ul class="gblist" id="gblist"></ul>
+  <p class="gbempty" id="gbempty" hidden></p>
+</div>
 </div>
 
 <div class="view" id="view" hidden role="dialog" aria-modal="true" aria-label="작품 자세히 보기">
