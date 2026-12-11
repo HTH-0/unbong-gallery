@@ -1,4 +1,13 @@
-/* 작품 일곱 점. 여기 글만 고치면 화면에 바로 반영됩니다. */
+/* 전시실 구역. 작품의 sec 값이 여기 id 와 같으면 그 구역에 걸립니다. 순서대로 보여 줍니다. */
+var SECTIONS = [
+  { id: "ink",   no: "第一室", title: "수묵",       sub: "먹으로 그린 일곱 폭" },
+  { id: "color", no: "第二室", title: "채색 사군자", sub: "매란국죽 네 폭" },
+  { id: "flower",no: "第三室", title: "꽃",         sub: "모란과 장미" },
+  { id: "hangul",no: "第四室", title: "글씨",       sub: "한글 붓글씨 두 점" }
+];
+
+/* 작품. 여기 글만 고치면 화면에 바로 반영됩니다. 비워 둔 칸("")은 화면에 나오지 않습니다.
+   wide: true 는 가로로 긴 그림입니다. */
 var WORKS = [
   {
     src:     "images/plum.jpg",
@@ -11,7 +20,8 @@ var WORKS = [
     yr:      "丙申年",
     ce:      "2016년",
     season:  "이른 봄",
-    setnote: ""
+    setnote: "",
+    sec:     "ink"
   },
   {
     src:     "images/peony.jpg",
@@ -24,7 +34,8 @@ var WORKS = [
     yr:      "丙申年",
     ce:      "2016년",
     season:  "봄",
-    setnote: "모란·연꽃·포도·소나무 네 폭이 사계(四季)를 이룹니다."
+    setnote: "모란·연꽃·포도·소나무 네 폭이 사계(四季)를 이룹니다.",
+    sec:     "ink"
   },
   {
     src:     "images/lotus.jpg",
@@ -37,7 +48,8 @@ var WORKS = [
     yr:      "丙申年",
     ce:      "2016년",
     season:  "여름",
-    setnote: "모란·연꽃·포도·소나무 네 폭이 사계(四季)를 이룹니다."
+    setnote: "모란·연꽃·포도·소나무 네 폭이 사계(四季)를 이룹니다.",
+    sec:     "ink"
   },
   {
     src:     "images/grape.jpg",
@@ -50,7 +62,8 @@ var WORKS = [
     yr:      "丙申年",
     ce:      "2016년",
     season:  "가을",
-    setnote: "모란·연꽃·포도·소나무 네 폭이 사계(四季)를 이룹니다."
+    setnote: "모란·연꽃·포도·소나무 네 폭이 사계(四季)를 이룹니다.",
+    sec:     "ink"
   },
   {
     src:     "images/pine.jpg",
@@ -63,7 +76,8 @@ var WORKS = [
     yr:      "丙申年",
     ce:      "2016년",
     season:  "겨울",
-    setnote: "모란·연꽃·포도·소나무 네 폭이 사계(四季)를 이룹니다."
+    setnote: "모란·연꽃·포도·소나무 네 폭이 사계(四季)를 이룹니다.",
+    sec:     "ink"
   },
   {
     src:     "images/bamboo1.jpg",
@@ -76,7 +90,8 @@ var WORKS = [
     yr:      "乙未年",
     ce:      "2015년",
     season:  "사철",
-    setnote: ""
+    setnote: "",
+    sec:     "ink"
   },
   {
     src:     "images/bamboo2.jpg",
@@ -89,7 +104,121 @@ var WORKS = [
     yr:      "丙申年",
     ce:      "2016년",
     season:  "사철",
-    setnote: ""
+    setnote: "",
+    sec:     "ink"
+  },
+  {
+    src:     "images/color-plum.jpg",
+    no:      "八",
+    name:    "홍매",
+    hanja:   "梅花一枝江畔橫",
+    eum:     "매화일지강반횡",
+    mean:    "매화 한 가지가 강가에 비껴 있다",
+    sym:     "고결. 붉은 매화가 추위 속에서 가장 먼저 봄을 엽니다.",
+    yr:      "丙申年",
+    ce:      "2016년",
+    season:  "이른 봄",
+    setnote: "매화·난초·국화·대나무, 채색 사군자 네 폭입니다.",
+    sec:     "color"
+  },
+  {
+    src:     "images/color-orchid.jpg",
+    no:      "九",
+    name:    "난초",
+    hanja:   "一朶已生歷千秋",
+    eum:     "일타이생역천추",
+    mean:    "한 송이 피어나 천 년의 세월을 지난다",
+    sym:     "군자의 덕. 깊은 골짜기에서 홀로 향기를 냅니다.",
+    yr:      "丙申年",
+    ce:      "2016년",
+    season:  "봄",
+    setnote: "매화·난초·국화·대나무, 채색 사군자 네 폭입니다.",
+    sec:     "color"
+  },
+  {
+    src:     "images/color-chrysanthemum.jpg",
+    no:      "十",
+    name:    "국화",
+    hanja:   "小園黃白九秋來",
+    eum:     "소원황백구추래",
+    mean:    "작은 뜰에 노랗고 흰 국화 피니 깊은 가을이 왔다",
+    sym:     "은일. 서리를 이기고 늦가을에 홀로 핍니다.",
+    yr:      "丙申年",
+    ce:      "2016년",
+    season:  "가을",
+    setnote: "매화·난초·국화·대나무, 채색 사군자 네 폭입니다.",
+    sec:     "color"
+  },
+  {
+    src:     "images/color-bamboo.jpg",
+    no:      "十一",
+    name:    "대나무",
+    hanja:   "穿之雲山中 不改四時榮",
+    eum:     "천지운산중 불개사시영",
+    mean:    "구름 낀 산속을 뚫고 솟아, 사철 그 무성함을 바꾸지 않는다",
+    sym:     "절개. 눈 속에서도 푸른 잎을 잃지 않습니다.",
+    yr:      "丙申年",
+    ce:      "2016년",
+    season:  "겨울",
+    setnote: "매화·난초·국화·대나무, 채색 사군자 네 폭입니다.",
+    sec:     "color"
+  },
+  {
+    src:     "images/color-peony-frame.jpg",
+    no:      "十二",
+    name:    "모란",
+    hanja:   "春來",
+    eum:     "춘래",
+    mean:    "봄이 왔다",
+    sym:     "부귀. 활짝 핀 모란으로 봄을 맞습니다.",
+    yr:      "",
+    ce:      "",
+    season:  "봄",
+    setnote: "도장에 새긴 글자는 할아버지 함자 李相淵(이상연)입니다.",
+    sec:     "flower"
+  },
+  {
+    src:     "images/color-rose.jpg",
+    no:      "十三",
+    name:    "장미",
+    hanja:   "",
+    eum:     "",
+    mean:    "",
+    sym:     "",
+    yr:      "",
+    ce:      "",
+    season:  "",
+    setnote: "",
+    sec:     "flower",
+    wide:    true
+  },
+  {
+    src:     "images/hangul-spring.jpg",
+    no:      "十四",
+    name:    "봄이 그리워",
+    hanja:   "",
+    eum:     "옛 한시 「심춘(尋春)」을 우리말로",
+    mean:    "하루 종일 봄을 찾아 헤매다 찾지 못하고 돌아와 보니, 봄은 이미 뜰의 매화 가지 위에 와 있었다는 노래입니다.",
+    sym:     "",
+    yr:      "",
+    ce:      "",
+    season:  "",
+    setnote: "",
+    sec:     "hangul"
+  },
+  {
+    src:     "images/hangul-nageune.jpg",
+    no:      "十五",
+    name:    "나그네",
+    hanja:   "",
+    eum:     "박목월 시",
+    mean:    "박목월 시인의 「나그네」를 한글 붓글씨로 옮겨 썼습니다.",
+    sym:     "",
+    yr:      "",
+    ce:      "",
+    season:  "",
+    setnote: "",
+    sec:     "hangul"
   }
 ];
 

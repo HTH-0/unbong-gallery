@@ -3,14 +3,26 @@
   var W=WORKS;   // data.js 에서 가져온다
   var row=document.getElementById('row');
 
-  /* 족자를 data.js 내용으로 만들어 건다 */
+  var S=window.SECTIONS||[],SEC={};
+  S.forEach(function(x){SEC[x.id]=x;});
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  /* 족자를 data.js 내용으로 만들어 건다. 구역이 바뀌는 자리에는 구역 이름표를 세운다 */
+  var lastSec=null;
   W.forEach(function(w,i){
+    if(w.sec&&w.sec!==lastSec&&SEC[w.sec]){
+      var x=SEC[w.sec],d=document.createElement('div');
+      d.className='sect'; d.style.setProperty('--i',i);
+      d.innerHTML='<span class="sno">'+esc(x.no)+'</span><b>'+esc(x.title)+'</b><i>'+esc(x.sub)+'</i>';
+      row.appendChild(d);
+    }
+    lastSec=w.sec;
     var b=document.createElement('button');
-    b.type='button'; b.className='scroll'; b.style.setProperty('--i',i);
+    b.type='button'; b.className='scroll'+(w.wide?' wide':''); b.style.setProperty('--i',i);
     b.innerHTML='<span class="mount"><span class="pic">'+
-      '<img src="'+w.src+'" alt="'+w.name+' 수묵화">'+
-      '</span></span><span class="cap"><b>'+w.name+'</b><i>'+
-      (w.sym.split('.')[0])+'</i></span>';
+      '<img src="'+w.src+'" alt="'+esc(w.name)+'" loading="'+(i<4?'eager':'lazy')+'">'+
+      '</span></span><span class="cap"><b>'+esc(w.name)+'</b><i>'+
+      esc((w.sym||'').split('.')[0])+'</i></span>';
     row.appendChild(b);
   });
   var items=[].slice.call(row.querySelectorAll('.scroll'));
@@ -22,11 +34,13 @@
   function show(i){
     idx=(i+W.length)%W.length; var w=W[idx];
     vpic.innerHTML='';
-    var img=document.createElement('img'); img.src=w.src; img.alt=w.name+' 수묵화';
+    var img=document.createElement('img'); img.src=w.src; img.alt=w.name;
     vpic.appendChild(img);
     el.no.textContent=w.no; el.name.textContent=w.name;
-    el.yr.textContent=w.yr+'  '+w.ce+'   ·   '+w.season; el.hanja.textContent=w.hanja;
-    el.eum.textContent=w.eum; el.mean.textContent=w.mean; el.sym.textContent=w.sym;
+    el.yr.textContent=[[w.yr,w.ce].filter(Boolean).join('  '),w.season].filter(Boolean).join('   ·   ');
+    el.hanja.textContent=w.hanja||'';
+    view.classList.toggle('wide',!!w.wide);
+    el.eum.textContent=w.eum||''; el.mean.textContent=w.mean||''; el.sym.textContent=w.sym||'';
     el.set.textContent=w.setnote||'';
     document.getElementById('vcount').textContent=(idx+1)+' / '+W.length;
   }
@@ -86,7 +100,7 @@
   }
   function padRow(){
     var w=row.clientWidth;
-    row.style.paddingLeft=Math.max(16,(w-items[0].offsetWidth)/2)+'px';
+    row.style.paddingLeft=Math.max(16,(w-row.firstElementChild.offsetWidth)/2)+'px';
     row.style.paddingRight=Math.max(16,(w-items[items.length-1].offsetWidth)/2)+'px';
   }
   var ticking=false;
@@ -135,36 +149,47 @@
 
   /* 자동으로 넘겨 보기 */
   var ss=document.getElementById('ss'),slide=document.getElementById('slide'),prog=document.getElementById('prog'),
-      spp=document.getElementById('spp'),si=0,total=W.length+2,paused=false,t1=0,t3=0,remain=0,tStart=0;
+      spp=document.getElementById('spp'),si=0,paused=false,t1=0,t3=0,remain=0,tStart=0;
+  /* 상영 순서: 표지 → (구역 이름 → 작품들) … → 마지막 인사 */
+  var SEQ=[{k:'cover'}];lastSec=null;
+  W.forEach(function(w){if(w.sec&&w.sec!==lastSec&&SEC[w.sec])SEQ.push({k:'sec',x:SEC[w.sec]});lastSec=w.sec;SEQ.push({k:'work',w:w});});
+  SEQ.push({k:'end'});
+  var total=SEQ.length;
   function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;}
   function render(){
     clearTimeout(t1); slide.innerHTML='';
-    var s=mk('div','slide');
-    if(si===0){
+    var s=mk('div','slide'),q=SEQ[si];
+    if(q.k==='cover'){
       s.classList.add('cover');
       s.appendChild(mk('h2','','구순 기념 작품전'));
       s.appendChild(mk('p','','운봉 이상연'));
-    }else if(si===total-1){
+    }else if(q.k==='sec'){
+      s.classList.add('cover','secslide');
+      s.appendChild(mk('p','sno',q.x.no));
+      s.appendChild(mk('h2','',q.x.title));
+      s.appendChild(mk('p','',q.x.sub));
+    }else if(q.k==='end'){
       var E=window.ENDING||{};
       s.classList.add('cover','ending');
       s.appendChild(mk('h2','',E.title||'구순을 진심으로 축하드립니다'));
       (E.msg||[]).forEach(function(line){s.appendChild(mk('p','msg',line));});
       if(E.from)s.appendChild(mk('p','from',E.from));
     }else{
-      var w=W[si-1],p=mk('div','pic2');
+      var w=q.w,p=mk('div','pic2');
+      if(w.wide)s.classList.add('wide');
       var a=mk('img'); a.src=w.src; a.alt=w.name; p.appendChild(a);
       var t=mk('div','txt2');
       t.appendChild(mk('p','no',w.no));
       t.appendChild(mk('h2','',w.name));
-      t.appendChild(mk('p','hanja',w.hanja));
-      t.appendChild(mk('p','eum',w.eum));
-      t.appendChild(mk('p','mean',w.mean));
-      t.appendChild(mk('p','sym',w.sym));
+      if(w.hanja)t.appendChild(mk('p','hanja',w.hanja));
+      if(w.eum)t.appendChild(mk('p','eum',w.eum));
+      if(w.mean)t.appendChild(mk('p','mean',w.mean));
+      if(w.sym)t.appendChild(mk('p','sym',w.sym));
       if(w.setnote)t.appendChild(mk('p','sym',w.setnote));
       s.appendChild(p); s.appendChild(t);
     }
     slide.appendChild(s);
-    var dur=si===0?5600:si===total-1?10000:12000;
+    var dur=q.k==='cover'?5600:q.k==='sec'?4500:q.k==='end'?10000:12000;
     remain=dur;
     prog.classList.remove('run');void prog.offsetWidth;prog.style.setProperty('--d',dur+'ms');
     prog.classList.add('run');prog.style.animationPlayState=paused?'paused':'running';

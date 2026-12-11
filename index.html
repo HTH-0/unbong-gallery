@@ -6,7 +6,7 @@
 <title>운봉 이상연 구순 기념 작품전</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="운봉 이상연 구순 기념 작품전">
-<meta property="og:description" content="수묵화 일곱 폭. 매화 모란 연꽃 포도 소나무 대나무 — 화제와 그 뜻을 함께 담았습니다.">
+<meta property="og:description" content="수묵화와 채색화, 한글 붓글씨까지 열다섯 점. 화제와 그 뜻을 함께 담았습니다.">
 <meta property="og:url" content="https://unbong-gallery.vercel.app/">
 <meta property="og:image" content="https://unbong-gallery.vercel.app/images/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -16,7 +16,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f4ee">
-<meta name="claude:search" content="운봉 이상연의 수묵화 일곱 폭을 안개 낀 먹 산수를 배경으로 족자처럼 걸어 둔 구순 기념 전시 화면. 족자를 누르면 그림이 크게 열리고 한자 화제와 그 뜻, 상징이 큰 글씨로 나온다. 큰 글씨와 또렷한 대비로 어르신이 보기 편하게 만들었다. 온라인 작품전이라고도 부른다.">
+<meta name="claude:search" content="운봉 이상연의 수묵화 일곱 폭과 채색 사군자, 꽃그림, 한글 붓글씨 등 열다섯 점을 구역별로 나누어 안개 낀 먹 산수를 배경으로 족자처럼 걸어 둔 구순 기념 전시 화면. 족자를 누르면 그림이 크게 열리고 한자 화제와 그 뜻, 상징이 큰 글씨로 나온다. 큰 글씨와 또렷한 대비로 어르신이 보기 편하게 만들었다. 온라인 작품전이라고도 부른다.">
 <link href="fonts/noto-serif-kr.css" rel="stylesheet">
 <style>
 :root{
@@ -64,6 +64,14 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   opacity:var(--o,1);transition:transform .3s cubic-bezier(.2,.7,.3,1),opacity .35s ease}
 .scroll:hover,.scroll:focus-visible{--ty:-10px}
 .scroll img{pointer-events:none}
+.scroll.wide .pic img{height:auto;width:min(86vw,calc(var(--sh) * 2.83))}
+/* 구역 이름표: 구역이 바뀌는 자리에 세로로 선다 */
+.sect{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  min-height:calc(var(--sh) * .6);padding:clamp(16px,3vh,30px) clamp(6px,1vw,14px);white-space:nowrap;border-left:1px solid #bdb6a4;border-right:1px solid #bdb6a4;
+  animation:fade 1s both;animation-delay:calc(var(--i)*.07s);text-shadow:0 0 12px #fbfaf7,0 0 24px #fbfaf7}
+.sect .sno{color:var(--seal);font-size:clamp(.9rem,1.1vw,1.05rem);font-weight:700;letter-spacing:.2em;writing-mode:vertical-rl}
+.sect b{writing-mode:vertical-rl;font-size:clamp(1.4rem,2.1vw,2rem);font-weight:700;letter-spacing:.18em;color:var(--fg)}
+.sect i{writing-mode:vertical-rl;font-style:normal;font-size:clamp(.92rem,1.15vw,1.08rem);color:var(--fg2);letter-spacing:.1em}
 .mount{display:block;background:var(--mount);animation:hang 1s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*.07s);padding:clamp(10px,1vw,16px) clamp(8px,.8vw,13px) clamp(14px,1.4vw,21px);
   position:relative;box-shadow:0 22px 34px -20px rgba(40,36,28,.62),0 2px 6px rgba(40,36,28,.24)}
 .mount::before{content:"";position:absolute;left:-7px;right:-7px;top:0;height:9px;background:var(--rod);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
@@ -149,7 +157,12 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .vtext .eum{margin:0;color:var(--soft);font-size:1.05rem;letter-spacing:.14em}
 .vtext .mean{margin:10px 0 0;font-size:clamp(1.2rem,1.75vw,1.5rem);line-height:1.9;color:var(--fg)}
 .vtext .setnote{margin:14px 0 0;color:var(--seal);font-size:1.02rem;line-height:1.8}
-.vtext .setnote:empty{display:none}
+.vtext .sym:empty,.cap i:empty,.vtext .setnote:empty,.vtext .eum:empty,.vtext .mean:empty,.vtext .yr:empty,.vhanja:empty{display:none}
+.view.wide .vmain{flex-direction:column;gap:clamp(18px,3vh,34px)}
+.view.wide .vpic{height:auto;flex:1;min-height:0;width:100%;justify-content:center}
+.view.wide .vpic img{max-width:min(84vw,1400px);max-height:56vh}
+@media (min-width:901px){.view.wide .vmain{padding-bottom:clamp(56px,8vh,80px)}}
+.view.wide .vtext{flex:none;max-width:40rem;text-align:center}
 .vtext .sym{margin:clamp(22px,3vh,34px) 0 0;padding-top:clamp(20px,2.6vh,28px);border-top:1px solid #ddd7c8;
   font-size:clamp(1.05rem,1.45vw,1.22rem);line-height:1.9;color:var(--fg2)}
 .vnav{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:64px;height:64px;border-radius:50%;
@@ -214,6 +227,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .ss .txt2 .mean{margin:16px 0 0;font-size:clamp(1.15rem,2.1vw,2.5rem);line-height:1.85;color:#d8d5cd}
 .ss .txt2 .sym{margin:20px 0 0;padding-top:18px;border-top:1px solid #3a3a42;font-size:clamp(1.08rem,1.6vw,1.9rem);line-height:1.85;color:#aeaba3}
 .ss .cover{flex-direction:column;text-align:center;gap:16px}
+.ss .secslide .sno{color:#d2574a;letter-spacing:.3em}
+.ss .slide.wide{flex-direction:column;gap:clamp(18px,3vh,40px)}
+.ss .slide.wide .pic2 img{height:auto;width:auto;max-height:52vh;max-width:84vw}
+.ss .slide.wide .txt2{max-width:60rem;text-align:center}
 .ss .cover h2{font-size:clamp(2.2rem,6.5vw,4.6rem);font-weight:700;letter-spacing:.07em}
 .ss .cover p{margin:0;font-size:clamp(1.15rem,2.6vw,2.2rem);color:#b4b1a9;letter-spacing:.18em}
 .ss .ending h2{font-size:clamp(2rem,5.4vw,4.4rem)}
