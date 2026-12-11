@@ -252,8 +252,8 @@
   gbform.addEventListener('submit',function(e){
     e.preventDefault();
     var name=gbname.value.trim(),msg=gbmsg.value.trim();
-    if(!name){note('이름을 적어 주세요.');gbname.focus();return;}
-    if(!msg){note('한마디를 적어 주세요.');gbmsg.focus();return;}
+    if(!name){note('성함을 적어 주세요.');gbname.focus();return;}
+    if(!msg){note('방명록 내용을 적어 주세요.');gbmsg.focus();return;}
     gbsend.disabled=true;note('남기는 중…');
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:name,msg:msg,website:gbform.website.value})})
