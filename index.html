@@ -334,6 +334,22 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .play.gbbtn:hover,.vclose:hover{background:none}
 .play.gbbtn:hover::before,.vclose:hover::before{background:#fff}
 .play.gbbtn:hover::after,.vclose:hover::after{transform:scale(1.04)}
+/* 넘기기 화살표: 붓으로 그린 원 + 한지 바탕 */
+.arrow,.vnav{background:none;border:0;isolation:isolate}
+.arrow::before,.vnav::before{content:"";position:absolute;z-index:-2;inset:10px;border-radius:50%;
+  background:rgba(251,249,243,.9);transition:background .25s ease}
+.arrow::after,.vnav::after{content:"";position:absolute;z-index:-1;inset:-3px;
+  background:url(images/ui/btn-circle.png) center/contain no-repeat;transition:transform .35s ease}
+.arrow:hover,.vnav:hover{background:none}
+.arrow:hover::before,.vnav:hover::before{background:#fff}
+.arrow:hover::after,.vnav:hover::after{transform:rotate(12deg) scale(1.04)}
+.arrow[disabled]:hover::after{transform:none}
+/* 방명록 남기기: 붉은 낙관 */
+.gbsend{position:relative;isolation:isolate;background:none;border-radius:0;padding-left:34px;padding-right:34px}
+.gbsend::before{content:"";position:absolute;z-index:-1;inset:0;
+  background:url(images/ui/btn-seal.png) center/100% 100% no-repeat;transition:transform .25s ease,filter .25s ease}
+.gbsend:hover::before{transform:scale(1.03);filter:brightness(.88)}
+.gbsend[disabled]::before{transform:none;filter:none}
 @media (max-width:900px){
   #play{padding-left:26px;padding-right:32px}
   .play.gbbtn{padding-left:24px;padding-right:24px}

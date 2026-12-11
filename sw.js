@@ -6,7 +6,7 @@ var VERSION = 'unbong-v1';
 importScripts('/data.js');   // WORKS 목록을 읽어 작품 사진 주소를 모은다
 
 var CORE = ['/', '/index.html', '/app.js', '/data.js', '/fonts/noto-serif-kr.css', '/images/bg.jpg',
-  '/images/ui/btn-main.png', '/images/ui/btn-sub.png']
+  '/images/ui/btn-main.png', '/images/ui/btn-sub.png', '/images/ui/btn-circle.png', '/images/ui/btn-seal.png']
   .concat(WORKS.map(function (w) { return '/' + w.src; }));
 
 /* 글꼴은 124조각으로 나뉘어 있다. 사이트 글(index.html, data.js, app.js)에 쓰인 글자가 든 조각만 골라 저장한다 */
