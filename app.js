@@ -21,8 +21,7 @@
     b.type='button'; b.className='scroll'+(w.wide?' wide':''); b.style.setProperty('--i',i);
     b.innerHTML='<span class="mount"><span class="pic">'+
       '<img src="'+w.src+'" alt="'+esc(w.name)+'" loading="'+(i<4?'eager':'lazy')+'">'+
-      '</span></span><span class="cap"><b>'+esc(w.name)+'</b><i>'+
-      esc((w.sym||'').split('.')[0])+'</i></span>';
+      '</span></span><span class="cap"><b>'+esc(w.name)+'</b></span>';
     row.appendChild(b);
   });
   var items=[].slice.call(row.querySelectorAll('.scroll'));
@@ -38,6 +37,7 @@
     vpic.appendChild(img);
     el.no.textContent=w.no; el.name.textContent=w.name;
     el.yr.textContent=[[w.yr,w.ce].filter(Boolean).join('  '),w.season].filter(Boolean).join('   ·   ');
+    if(!el.yr.textContent&&SEC[w.sec])el.yr.textContent=SEC[w.sec].no+'  '+SEC[w.sec].title;
     el.hanja.textContent=w.hanja||'';
     view.classList.toggle('wide',!!w.wide);
     el.eum.textContent=w.eum||''; el.mean.textContent=w.mean||''; el.sym.textContent=w.sym||'';
